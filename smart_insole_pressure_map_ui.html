@@ -13,13 +13,13 @@
   .metric-unit { font-size: 11px; color: var(--color-text-secondary); font-weight: 400; }
   .card { background: var(--color-background-primary); border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); margin: 14px 16px 0; padding: 16px; }
   .card-title { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 14px; }
-  .foot-wrap { display: flex; gap: 24px; justify-content: center; align-items: flex-start; }
-  .foot-col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-  .foot-label { font-size: 11px; color: var(--color-text-secondary); }
-  svg.foot { overflow: visible; }
-  .zone-label { font-size: 10px; fill: var(--color-text-secondary); font-family: var(--font-sans); }
-  .legend { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
-  .legend-bar { flex: 1; height: 8px; border-radius: 4px; background: linear-gradient(to right, #E6F1FB, #378ADD, #185FA5, #D85A30, #993C1D); }
+  .foot-wrap { display: flex; gap: 32px; justify-content: center; align-items: flex-start; padding: 16px 0; }
+  .foot-col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .foot-label { font-size: 12px; font-weight: 500; color: var(--color-text-primary); }
+  svg.foot { overflow: visible; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1)); }
+  .zone-label { font-size: 9px; fill: var(--color-text-secondary); font-family: var(--font-sans); font-weight: 500; }
+  .legend { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+  .legend-bar { flex: 1; height: 10px; border-radius: 5px; background: linear-gradient(to right, #E6F1FB, #378ADD, #185FA5, #D85A30, #993C1D); }
   .legend-lo { font-size: 10px; color: var(--color-text-secondary); }
   .legend-hi { font-size: 10px; color: var(--color-text-secondary); }
   .zones-list { display: flex; flex-direction: column; gap: 8px; }
@@ -28,11 +28,12 @@
   .zone-name { font-size: 13px; color: var(--color-text-primary); flex: 1; }
   .zone-bar-wrap { flex: 2; height: 6px; background: var(--color-background-secondary); border-radius: 3px; overflow: hidden; }
   .zone-bar { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
-  .zone-val { font-size: 12px; color: var(--color-text-secondary); min-width: 40px; text-align: right; }
+  .zone-val { font-size: 12px; color: var(--color-text-secondary); min-width: 40px; text-align: right; font-weight: 500; }
   .btn-row { display: flex; gap: 10px; margin: 14px 16px 0; }
   .btn { flex: 1; padding: 11px; border-radius: var(--border-radius-md); font-size: 13px; font-weight: 500; cursor: pointer; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-primary); }
   .btn-primary { background: #185FA5; border-color: #185FA5; color: #E6F1FB; }
   .btn-primary.active { background: #A32D2D; border-color: #A32D2D; color: #FCEBEB; }
+  .pressure-zone { stroke: #ccc; stroke-width: 0.5; transition: fill 0.3s ease; }
 </style>
 
 <div class="screen">
@@ -64,29 +65,51 @@
     <div class="card-title">Live pressure map</div>
     <div class="foot-wrap">
       <div class="foot-col">
-        <span class="foot-label">Left</span>
-        <svg class="foot" width="90" height="200" viewBox="0 0 90 200">
-          <ellipse id="lToe" cx="45" cy="18" rx="30" ry="14" fill="#B5D4F4" />
-          <ellipse id="lFore" cx="45" cy="60" rx="34" ry="26" fill="#B5D4F4" />
-          <rect id="lMid" x="18" y="82" width="54" height="52" rx="8" fill="#B5D4F4" />
-          <ellipse id="lHeel" cx="45" cy="167" rx="30" ry="28" fill="#B5D4F4" />
-          <text class="zone-label" x="45" y="20" text-anchor="middle">Toe</text>
-          <text class="zone-label" x="45" y="62" text-anchor="middle">Forefoot</text>
-          <text class="zone-label" x="45" y="110" text-anchor="middle">Arch</text>
-          <text class="zone-label" x="45" y="169" text-anchor="middle">Heel</text>
+        <span class="foot-label">Left Foot</span>
+        <svg class="foot" width="100" height="220" viewBox="0 0 100 220">
+          <!-- Heel -->
+          <ellipse id="lHeel" class="pressure-zone" cx="50" cy="190" rx="28" ry="24" fill="#B5D4F4" />
+          <text class="zone-label" x="50" y="195" text-anchor="middle" dominant-baseline="middle">Heel</text>
+          
+          <!-- Arch -->
+          <path id="lArch" class="pressure-zone" d="M 35 130 Q 30 150 35 170 L 65 170 Q 70 150 65 130 Z" fill="#B5D4F4" />
+          <text class="zone-label" x="50" y="150" text-anchor="middle" dominant-baseline="middle">Arch</text>
+          
+          <!-- Forefoot -->
+          <ellipse id="lFore" class="pressure-zone" cx="50" cy="80" rx="32" ry="28" fill="#B5D4F4" />
+          <text class="zone-label" x="50" y="80" text-anchor="middle" dominant-baseline="middle">Forefoot</text>
+          
+          <!-- Toes -->
+          <g id="lToe" class="pressure-zone">
+            <ellipse cx="32" cy="25" rx="11" ry="16" fill="#B5D4F4" />
+            <ellipse cx="50" cy="15" rx="12" ry="18" fill="#B5D4F4" />
+            <ellipse cx="68" cy="25" rx="11" ry="16" fill="#B5D4F4" />
+          </g>
+          <text class="zone-label" x="50" y="35" text-anchor="middle" dominant-baseline="middle">Toe</text>
         </svg>
       </div>
       <div class="foot-col">
-        <span class="foot-label">Right</span>
-        <svg class="foot" width="90" height="200" viewBox="0 0 90 200">
-          <ellipse id="rToe" cx="45" cy="18" rx="30" ry="14" fill="#B5D4F4" />
-          <ellipse id="rFore" cx="45" cy="60" rx="34" ry="26" fill="#B5D4F4" />
-          <rect id="rMid" x="18" y="82" width="54" height="52" rx="8" fill="#B5D4F4" />
-          <ellipse id="rHeel" cx="45" cy="167" rx="30" ry="28" fill="#B5D4F4" />
-          <text class="zone-label" x="45" y="20" text-anchor="middle">Toe</text>
-          <text class="zone-label" x="45" y="62" text-anchor="middle">Forefoot</text>
-          <text class="zone-label" x="45" y="110" text-anchor="middle">Arch</text>
-          <text class="zone-label" x="45" y="169" text-anchor="middle">Heel</text>
+        <span class="foot-label">Right Foot</span>
+        <svg class="foot" width="100" height="220" viewBox="0 0 100 220">
+          <!-- Heel -->
+          <ellipse id="rHeel" class="pressure-zone" cx="50" cy="190" rx="28" ry="24" fill="#B5D4F4" />
+          <text class="zone-label" x="50" y="195" text-anchor="middle" dominant-baseline="middle">Heel</text>
+          
+          <!-- Arch -->
+          <path id="rArch" class="pressure-zone" d="M 35 130 Q 30 150 35 170 L 65 170 Q 70 150 65 130 Z" fill="#B5D4F4" />
+          <text class="zone-label" x="50" y="150" text-anchor="middle" dominant-baseline="middle">Arch</text>
+          
+          <!-- Forefoot -->
+          <ellipse id="rFore" class="pressure-zone" cx="50" cy="80" rx="32" ry="28" fill="#B5D4F4" />
+          <text class="zone-label" x="50" y="80" text-anchor="middle" dominant-baseline="middle">Forefoot</text>
+          
+          <!-- Toes -->
+          <g id="rToe" class="pressure-zone">
+            <ellipse cx="32" cy="25" rx="11" ry="16" fill="#B5D4F4" />
+            <ellipse cx="50" cy="15" rx="12" ry="18" fill="#B5D4F4" />
+            <ellipse cx="68" cy="25" rx="11" ry="16" fill="#B5D4F4" />
+          </g>
+          <text class="zone-label" x="50" y="35" text-anchor="middle" dominant-baseline="middle">Toe</text>
         </svg>
       </div>
     </div>
@@ -113,13 +136,13 @@
         <span class="zone-val" id="txtFore">-- kPa</span>
       </div>
       <div class="zone-row">
-        <div class="zone-dot" style="background:#B5D4F4"></div>
+        <div class="zone-dot" style="background:#85B7EB"></div>
         <span class="zone-name">Arch</span>
-        <div class="zone-bar-wrap"><div class="zone-bar" id="barMid" style="width:0%;background:#85B7EB"></div></div>
-        <span class="zone-val" id="txtMid">-- kPa</span>
+        <div class="zone-bar-wrap"><div class="zone-bar" id="barArch" style="width:0%;background:#85B7EB"></div></div>
+        <span class="zone-val" id="txtArch">-- kPa</span>
       </div>
       <div class="zone-row">
-        <div class="zone-dot" style="background:#5DCAA5"></div>
+        <div class="zone-dot" style="background:#1D9E75"></div>
         <span class="zone-name">Toe</span>
         <div class="zone-bar-wrap"><div class="zone-bar" id="barToe" style="width:0%;background:#1D9E75"></div></div>
         <span class="zone-val" id="txtToe">-- kPa</span>
@@ -136,9 +159,12 @@
 <script>
 const pressureToColor = (v) => {
   const t = Math.min(v / 250, 1);
-  if (t < 0.33) return `rgba(53,138,221,${0.2 + t * 1.5})`;
-  if (t < 0.66) return `rgba(24,95,165,${0.5 + t})`;
-  return `rgba(${Math.round(153 + (216-153)*((t-0.66)/0.34))},${Math.round(60 - 60*((t-0.66)/0.34))},${Math.round(29)},1)`;
+  if (t < 0.2) return '#E6F1FB';
+  if (t < 0.33) return `rgba(179, 212, 244, ${0.4 + t * 1.2})`;
+  if (t < 0.5) return `rgba(133, 183, 235, ${0.5 + t})`;
+  if (t < 0.66) return `rgba(24, 95, 165, ${0.6 + t})`;
+  if (t < 0.85) return `rgba(216, 90, 48, ${0.7 + t * 0.3})`;
+  return `rgba(153, 60, 29, 1)`;
 };
 
 let running = false;
@@ -146,50 +172,77 @@ let seconds = 0;
 let timerInt = null;
 let dataInt = null;
 
-const zones = { heel: 0, fore: 0, mid: 0, toe: 0 };
-
 function lerp(a, b, t) { return a + (b - a) * t; }
 
 function updateFootColors(l, r) {
-  const zMap = [
+  const zones = [
     ['lHeel','rHeel', l.heel, r.heel],
     ['lFore','rFore', l.fore, r.fore],
-    ['lMid','rMid', l.mid, r.mid],
+    ['lArch','rArch', l.arch, r.arch],
     ['lToe','rToe', l.toe, r.toe],
   ];
-  zMap.forEach(([li, ri, lv, rv]) => {
-    document.getElementById(li).setAttribute('fill', pressureToColor(lv));
-    document.getElementById(ri).setAttribute('fill', pressureToColor(rv));
+  zones.forEach(([li, ri, lv, rv]) => {
+    const lColor = pressureToColor(lv);
+    const rColor = pressureToColor(rv);
+    const lEl = document.getElementById(li);
+    const rEl = document.getElementById(ri);
+    if (lEl) {
+      if (lEl.tagName === 'g') {
+        lEl.querySelectorAll('ellipse').forEach(el => el.setAttribute('fill', lColor));
+      } else if (lEl.tagName === 'path') {
+        lEl.setAttribute('fill', lColor);
+      } else {
+        lEl.setAttribute('fill', lColor);
+      }
+    }
+    if (rEl) {
+      if (rEl.tagName === 'g') {
+        rEl.querySelectorAll('ellipse').forEach(el => el.setAttribute('fill', rColor));
+      } else if (rEl.tagName === 'path') {
+        rEl.setAttribute('fill', rColor);
+      } else {
+        rEl.setAttribute('fill', rColor);
+      }
+    }
   });
 }
 
 function updateMetrics(data) {
-  const peak = Math.max(data.heel, data.fore, data.mid, data.toe);
+  const peak = Math.max(data.heel, data.fore, data.arch, data.toe);
   document.getElementById('peakVal').innerHTML = Math.round(peak) + '<span class="metric-unit"> kPa</span>';
   const bal = Math.round(50 + (Math.random() - 0.5) * 20);
   document.getElementById('balanceVal').innerHTML = bal + '<span class="metric-unit"> / ' + (100 - bal) + '</span>';
   document.getElementById('cadenceVal').innerHTML = (110 + Math.round(Math.random() * 20)) + '<span class="metric-unit"> spm</span>';
 
-  ['Heel','Fore','Mid','Toe'].forEach(z => {
+  const zones = [
+    ['Heel', data.heel],
+    ['Fore', data.fore],
+    ['Arch', data.arch],
+    ['Toe', data.toe],
+  ];
+  
+  zones.forEach(([z, val]) => {
     const key = z.toLowerCase();
-    const val = Math.round(data[key]);
-    const pct = Math.min((val / 250) * 100, 100);
-    document.getElementById('bar' + z).style.width = pct + '%';
-    document.getElementById('txt' + z).textContent = val + ' kPa';
+    const roundedVal = Math.round(val);
+    const pct = Math.min((roundedVal / 250) * 100, 100);
+    const barEl = document.getElementById('bar' + z);
+    const txtEl = document.getElementById('txt' + z);
+    if (barEl) barEl.style.width = pct + '%';
+    if (txtEl) txtEl.textContent = roundedVal + ' kPa';
   });
 }
 
-let targets = { heel: 0, fore: 0, mid: 0, toe: 0 };
-let current = { heel: 0, fore: 0, mid: 0, toe: 0 };
+let targets = { heel: 0, fore: 0, arch: 0, toe: 0 };
+let current = { heel: 0, fore: 0, arch: 0, toe: 0 };
 
 function generateTargets() {
   const phase = Math.random();
   if (phase < 0.4) {
-    targets = { heel: 180 + Math.random()*60, fore: 60 + Math.random()*40, mid: 20 + Math.random()*20, toe: 30 + Math.random()*30 };
+    targets = { heel: 180 + Math.random()*60, fore: 60 + Math.random()*40, arch: 20 + Math.random()*20, toe: 30 + Math.random()*30 };
   } else if (phase < 0.7) {
-    targets = { heel: 50 + Math.random()*40, fore: 180 + Math.random()*60, mid: 25 + Math.random()*20, toe: 130 + Math.random()*60 };
+    targets = { heel: 50 + Math.random()*40, fore: 180 + Math.random()*60, arch: 25 + Math.random()*20, toe: 130 + Math.random()*60 };
   } else {
-    targets = { heel: 100 + Math.random()*80, fore: 100 + Math.random()*80, mid: 20 + Math.random()*30, toe: 80 + Math.random()*50 };
+    targets = { heel: 100 + Math.random()*80, fore: 100 + Math.random()*80, arch: 20 + Math.random()*30, toe: 80 + Math.random()*50 };
   }
 }
 
@@ -198,23 +251,28 @@ function tick() {
   phaseTimer++;
   if (phaseTimer % 18 === 0) generateTargets();
   const t = 0.12;
-  ['heel','fore','mid','toe'].forEach(k => {
+  ['heel','fore','arch','toe'].forEach(k => {
     current[k] = lerp(current[k], targets[k], t);
   });
   const lData = {
     heel: current.heel * (0.9 + Math.random()*0.2),
     fore: current.fore * (0.9 + Math.random()*0.2),
-    mid: current.mid * (0.9 + Math.random()*0.2),
+    arch: current.arch * (0.9 + Math.random()*0.2),
     toe: current.toe * (0.9 + Math.random()*0.2),
   };
   const rData = {
     heel: current.heel * (0.85 + Math.random()*0.3),
     fore: current.fore * (0.85 + Math.random()*0.3),
-    mid: current.mid * (0.85 + Math.random()*0.3),
+    arch: current.arch * (0.85 + Math.random()*0.3),
     toe: current.toe * (0.85 + Math.random()*0.3),
   };
   updateFootColors(lData, rData);
-  updateMetrics({ heel: (lData.heel+rData.heel)/2, fore: (lData.fore+rData.fore)/2, mid: (lData.mid+rData.mid)/2, toe: (lData.toe+rData.toe)/2 });
+  updateMetrics({ 
+    heel: (lData.heel+rData.heel)/2, 
+    fore: (lData.fore+rData.fore)/2, 
+    arch: (lData.arch+rData.arch)/2, 
+    toe: (lData.toe+rData.toe)/2 
+  });
 }
 
 function toggleSession() {
