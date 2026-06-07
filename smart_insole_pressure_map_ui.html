@@ -1,0 +1,247 @@
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .screen { background: var(--color-background-tertiary); min-height: 100vh; padding: 0 0 2rem; }
+  .topbar { background: var(--color-background-primary); border-bottom: 0.5px solid var(--color-border-tertiary); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .topbar-title { font-size: 16px; font-weight: 500; color: var(--color-text-primary); }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #3B6D11; display: inline-block; margin-right: 6px; }
+  .status-label { font-size: 12px; color: var(--color-text-secondary); }
+  .metrics-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px 16px 0; }
+  .metric { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px; }
+  .metric-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px; }
+  .metric-value { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+  .metric-unit { font-size: 11px; color: var(--color-text-secondary); font-weight: 400; }
+  .card { background: var(--color-background-primary); border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); margin: 14px 16px 0; padding: 16px; }
+  .card-title { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 14px; }
+  .foot-wrap { display: flex; gap: 24px; justify-content: center; align-items: flex-start; }
+  .foot-col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .foot-label { font-size: 11px; color: var(--color-text-secondary); }
+  svg.foot { overflow: visible; }
+  .zone-label { font-size: 10px; fill: var(--color-text-secondary); font-family: var(--font-sans); }
+  .legend { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+  .legend-bar { flex: 1; height: 8px; border-radius: 4px; background: linear-gradient(to right, #E6F1FB, #378ADD, #185FA5, #D85A30, #993C1D); }
+  .legend-lo { font-size: 10px; color: var(--color-text-secondary); }
+  .legend-hi { font-size: 10px; color: var(--color-text-secondary); }
+  .zones-list { display: flex; flex-direction: column; gap: 8px; }
+  .zone-row { display: flex; align-items: center; gap: 10px; }
+  .zone-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .zone-name { font-size: 13px; color: var(--color-text-primary); flex: 1; }
+  .zone-bar-wrap { flex: 2; height: 6px; background: var(--color-background-secondary); border-radius: 3px; overflow: hidden; }
+  .zone-bar { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+  .zone-val { font-size: 12px; color: var(--color-text-secondary); min-width: 40px; text-align: right; }
+  .btn-row { display: flex; gap: 10px; margin: 14px 16px 0; }
+  .btn { flex: 1; padding: 11px; border-radius: var(--border-radius-md); font-size: 13px; font-weight: 500; cursor: pointer; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-primary); }
+  .btn-primary { background: #185FA5; border-color: #185FA5; color: #E6F1FB; }
+  .btn-primary.active { background: #A32D2D; border-color: #A32D2D; color: #FCEBEB; }
+</style>
+
+<div class="screen">
+  <div class="topbar">
+    <span class="topbar-title">Pressure Map</span>
+    <span><span class="status-dot" id="statusDot"></span><span class="status-label" id="statusLabel">Connected</span></span>
+  </div>
+
+  <div class="metrics-row">
+    <div class="metric">
+      <div class="metric-label">Peak pressure</div>
+      <div class="metric-value" id="peakVal">--<span class="metric-unit"> kPa</span></div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Balance</div>
+      <div class="metric-value" id="balanceVal">--<span class="metric-unit"> L/R</span></div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Cadence</div>
+      <div class="metric-value" id="cadenceVal">--<span class="metric-unit"> spm</span></div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Session time</div>
+      <div class="metric-value" id="timerVal">0:00</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Live pressure map</div>
+    <div class="foot-wrap">
+      <div class="foot-col">
+        <span class="foot-label">Left</span>
+        <svg class="foot" width="90" height="200" viewBox="0 0 90 200">
+          <ellipse id="lToe" cx="45" cy="18" rx="30" ry="14" fill="#B5D4F4" />
+          <ellipse id="lFore" cx="45" cy="60" rx="34" ry="26" fill="#B5D4F4" />
+          <rect id="lMid" x="18" y="82" width="54" height="52" rx="8" fill="#B5D4F4" />
+          <ellipse id="lHeel" cx="45" cy="167" rx="30" ry="28" fill="#B5D4F4" />
+          <text class="zone-label" x="45" y="20" text-anchor="middle">Toe</text>
+          <text class="zone-label" x="45" y="62" text-anchor="middle">Forefoot</text>
+          <text class="zone-label" x="45" y="110" text-anchor="middle">Arch</text>
+          <text class="zone-label" x="45" y="169" text-anchor="middle">Heel</text>
+        </svg>
+      </div>
+      <div class="foot-col">
+        <span class="foot-label">Right</span>
+        <svg class="foot" width="90" height="200" viewBox="0 0 90 200">
+          <ellipse id="rToe" cx="45" cy="18" rx="30" ry="14" fill="#B5D4F4" />
+          <ellipse id="rFore" cx="45" cy="60" rx="34" ry="26" fill="#B5D4F4" />
+          <rect id="rMid" x="18" y="82" width="54" height="52" rx="8" fill="#B5D4F4" />
+          <ellipse id="rHeel" cx="45" cy="167" rx="30" ry="28" fill="#B5D4F4" />
+          <text class="zone-label" x="45" y="20" text-anchor="middle">Toe</text>
+          <text class="zone-label" x="45" y="62" text-anchor="middle">Forefoot</text>
+          <text class="zone-label" x="45" y="110" text-anchor="middle">Arch</text>
+          <text class="zone-label" x="45" y="169" text-anchor="middle">Heel</text>
+        </svg>
+      </div>
+    </div>
+    <div class="legend">
+      <span class="legend-lo">0</span>
+      <div class="legend-bar"></div>
+      <span class="legend-hi">250 kPa</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Zone breakdown</div>
+    <div class="zones-list">
+      <div class="zone-row">
+        <div class="zone-dot" style="background:#993C1D"></div>
+        <span class="zone-name">Heel</span>
+        <div class="zone-bar-wrap"><div class="zone-bar" id="barHeel" style="width:0%;background:#993C1D"></div></div>
+        <span class="zone-val" id="txtHeel">-- kPa</span>
+      </div>
+      <div class="zone-row">
+        <div class="zone-dot" style="background:#378ADD"></div>
+        <span class="zone-name">Forefoot</span>
+        <div class="zone-bar-wrap"><div class="zone-bar" id="barFore" style="width:0%;background:#378ADD"></div></div>
+        <span class="zone-val" id="txtFore">-- kPa</span>
+      </div>
+      <div class="zone-row">
+        <div class="zone-dot" style="background:#B5D4F4"></div>
+        <span class="zone-name">Arch</span>
+        <div class="zone-bar-wrap"><div class="zone-bar" id="barMid" style="width:0%;background:#85B7EB"></div></div>
+        <span class="zone-val" id="txtMid">-- kPa</span>
+      </div>
+      <div class="zone-row">
+        <div class="zone-dot" style="background:#5DCAA5"></div>
+        <span class="zone-name">Toe</span>
+        <div class="zone-bar-wrap"><div class="zone-bar" id="barToe" style="width:0%;background:#1D9E75"></div></div>
+        <span class="zone-val" id="txtToe">-- kPa</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn" onclick="sendPrompt('Show me my walking history and gait analysis')">History ↗</button>
+    <button class="btn btn-primary" id="sessionBtn" onclick="toggleSession()">Start session</button>
+  </div>
+</div>
+
+<script>
+const pressureToColor = (v) => {
+  const t = Math.min(v / 250, 1);
+  if (t < 0.33) return `rgba(53,138,221,${0.2 + t * 1.5})`;
+  if (t < 0.66) return `rgba(24,95,165,${0.5 + t})`;
+  return `rgba(${Math.round(153 + (216-153)*((t-0.66)/0.34))},${Math.round(60 - 60*((t-0.66)/0.34))},${Math.round(29)},1)`;
+};
+
+let running = false;
+let seconds = 0;
+let timerInt = null;
+let dataInt = null;
+
+const zones = { heel: 0, fore: 0, mid: 0, toe: 0 };
+
+function lerp(a, b, t) { return a + (b - a) * t; }
+
+function updateFootColors(l, r) {
+  const zMap = [
+    ['lHeel','rHeel', l.heel, r.heel],
+    ['lFore','rFore', l.fore, r.fore],
+    ['lMid','rMid', l.mid, r.mid],
+    ['lToe','rToe', l.toe, r.toe],
+  ];
+  zMap.forEach(([li, ri, lv, rv]) => {
+    document.getElementById(li).setAttribute('fill', pressureToColor(lv));
+    document.getElementById(ri).setAttribute('fill', pressureToColor(rv));
+  });
+}
+
+function updateMetrics(data) {
+  const peak = Math.max(data.heel, data.fore, data.mid, data.toe);
+  document.getElementById('peakVal').innerHTML = Math.round(peak) + '<span class="metric-unit"> kPa</span>';
+  const bal = Math.round(50 + (Math.random() - 0.5) * 20);
+  document.getElementById('balanceVal').innerHTML = bal + '<span class="metric-unit"> / ' + (100 - bal) + '</span>';
+  document.getElementById('cadenceVal').innerHTML = (110 + Math.round(Math.random() * 20)) + '<span class="metric-unit"> spm</span>';
+
+  ['Heel','Fore','Mid','Toe'].forEach(z => {
+    const key = z.toLowerCase();
+    const val = Math.round(data[key]);
+    const pct = Math.min((val / 250) * 100, 100);
+    document.getElementById('bar' + z).style.width = pct + '%';
+    document.getElementById('txt' + z).textContent = val + ' kPa';
+  });
+}
+
+let targets = { heel: 0, fore: 0, mid: 0, toe: 0 };
+let current = { heel: 0, fore: 0, mid: 0, toe: 0 };
+
+function generateTargets() {
+  const phase = Math.random();
+  if (phase < 0.4) {
+    targets = { heel: 180 + Math.random()*60, fore: 60 + Math.random()*40, mid: 20 + Math.random()*20, toe: 30 + Math.random()*30 };
+  } else if (phase < 0.7) {
+    targets = { heel: 50 + Math.random()*40, fore: 180 + Math.random()*60, mid: 25 + Math.random()*20, toe: 130 + Math.random()*60 };
+  } else {
+    targets = { heel: 100 + Math.random()*80, fore: 100 + Math.random()*80, mid: 20 + Math.random()*30, toe: 80 + Math.random()*50 };
+  }
+}
+
+let phaseTimer = 0;
+function tick() {
+  phaseTimer++;
+  if (phaseTimer % 18 === 0) generateTargets();
+  const t = 0.12;
+  ['heel','fore','mid','toe'].forEach(k => {
+    current[k] = lerp(current[k], targets[k], t);
+  });
+  const lData = {
+    heel: current.heel * (0.9 + Math.random()*0.2),
+    fore: current.fore * (0.9 + Math.random()*0.2),
+    mid: current.mid * (0.9 + Math.random()*0.2),
+    toe: current.toe * (0.9 + Math.random()*0.2),
+  };
+  const rData = {
+    heel: current.heel * (0.85 + Math.random()*0.3),
+    fore: current.fore * (0.85 + Math.random()*0.3),
+    mid: current.mid * (0.85 + Math.random()*0.3),
+    toe: current.toe * (0.85 + Math.random()*0.3),
+  };
+  updateFootColors(lData, rData);
+  updateMetrics({ heel: (lData.heel+rData.heel)/2, fore: (lData.fore+rData.fore)/2, mid: (lData.mid+rData.mid)/2, toe: (lData.toe+rData.toe)/2 });
+}
+
+function toggleSession() {
+  running = !running;
+  const btn = document.getElementById('sessionBtn');
+  const dot = document.getElementById('statusDot');
+  const lbl = document.getElementById('statusLabel');
+  if (running) {
+    btn.textContent = 'Stop session';
+    btn.classList.add('active');
+    dot.style.background = '#E24B4A';
+    lbl.textContent = 'Recording';
+    generateTargets();
+    dataInt = setInterval(tick, 80);
+    timerInt = setInterval(() => {
+      seconds++;
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      document.getElementById('timerVal').textContent = m + ':' + String(s).padStart(2,'0');
+    }, 1000);
+  } else {
+    btn.textContent = 'Start session';
+    btn.classList.remove('active');
+    dot.style.background = '#3B6D11';
+    lbl.textContent = 'Connected';
+    clearInterval(dataInt);
+    clearInterval(timerInt);
+  }
+}
+</script>
